@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Al-Bidayah wan-Nihayah — 28-Letter, 64-Row &amp; Ḥarakāt Calculator</title>
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #0b1220;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --gold: #f59e0b;
+      --gold-soft: rgba(245, 158, 11, 0.14);
+      --fire: #ef4444;
+      --earth: #eab308;
+      --air: #38bdf8;
+      --water: #10b981;
+      --mark: #a855f7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 20px 16px 60px;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.32rem;
+      color: var(--gold);
+    }
+    header p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    textarea.arabic-input {
+      width: 100%;
+      min-height: 76px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      padding: 12px 14px;
+      font-size: 1.5rem;
+      direction: rtl;
+      font-family: "Amiri", "Traditional Arabic", "Segoe UI", Tahoma, sans-serif;
+      resize: vertical;
+      margin-bottom: 10px;
+    }
+    textarea.arabic-input:focus {
+      outline: 2px solid var(--gold);
+      border-color: transparent;
+    }
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .chip {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.86rem;
+      transition: 0.15s;
+    }
+    .chip:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 12px;
+    }
+    .control-group label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    select, input[type="number"] {
+      width: 100%;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.9rem;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 10px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .tab-btn.active {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stat-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .stat-box .label {
+      font-size: 0.76rem;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .stat-box .val {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--gold);
+      margin-top: 4px;
+    }
+    .stat-box .sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.89rem;
+    }
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      white-space: nowrap;
+    }
+    th {
+      background: var(--panel-2);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+    tr:last-child td { border-bottom: none; }
+    .ar {
+      font-family: "Amiri", "Traditional Arabic", "Segoe UI", Tahoma, sans-serif;
+      font-size: 1.2rem;
+      direction: rtl;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+    .el-fire { background: rgba(239,68,68,0.15); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
+    .el-earth { background: rgba(234,179,8,0.15); color: #fde047; border: 1px solid rgba(234,179,8,0.4); }
+    .el-air { background: rgba(56,189,248,0.15); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.4); }
+    .el-water { background: rgba(16,185,129,0.15); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.4); }
+    .el-mark { background: rgba(168,85,247,0.15); color: #d8b4fe; border: 1px solid rgba(168,85,247,0.4); }
+    .wafq-grid-wrap {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+    .wafq-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .wafq-card h3 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      color: var(--gold);
+    }
+    .wafq-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .wafq-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .wafq-table td {
+      border: 1px solid var(--border);
+      padding: 10px 6px;
+      font-weight: 700;
+      font-size: 1rem;
+      width: 25%;
+      background: var(--panel);
+    }
+    .wafq-table td.jabr-cell {
+      border-color: var(--gold);
+      color: #fde68a;
+    }
+    .note {
+      font-size: 0.84rem;
+      color: var(--muted);
+      background: var(--panel-2);
+      border-left: 3px solid var(--gold);
+      padding: 10px 12px;
+      border-radius: 6px;
+      margin-top: 12px;
+    }
+    .keyboard {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      direction: rtl;
+      margin-bottom: 12px;
+      padding: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .key-btn {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 1.08rem;
+      font-family: "Amiri", Tahoma, sans-serif;
+    }
+    .key-btn:hover { border-color: var(--gold); color: var(--gold); }
+    .key-mark { border-color: rgba(168,85,247,0.45); color: #e9d5ff; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>Al-Bidayah wan-Nihayah — Complete Letter &amp; Ḥarakāt Calculator</h1>
+      <p>28-Letter Abjad, Al-Ṭūkhī 9 Ranks + Rank 0 (ة), Ḥarakāt &amp; Tanwīn, Hamzah, 4 Elements, Istinṭāq &amp; Azlan 4×4 Awfāq</p>
+    </div>
+    <div class="ar" style="color:var(--gold);font-size:1.35rem;">البداية والنهاية في علوم الحرف</div>
+  </header>
+
+  <div class="card">
+    <textarea id="arabicInput" class="arabic-input" placeholder="اكتب النص العربي هنا...">بسم الله الرحمن الرحيم</textarea>
+
+    <div class="presets">
+      <button class="chip" onclick="setPreset('بسم الله الرحمن الرحيم')">بسم الله الرحمن الرحيم</button>
+      <button class="chip" onclick="setPreset('بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ')">بِسْمِ اللَّهِ (with Ḥarakāt)</button>
+      <button class="chip" onclick="setPreset('البداية والنهاية')">البداية والنهاية</button>
+      <button class="chip" onclick="setPreset('قُلْ هُوَ اللَّهُ أَحَدٌ')">قُلْ هُوَ اللَّهُ أَحَدٌ</button>
+      <button class="chip" onclick="setPreset('خَلٌّ')">خَلٌّ (Tanwīn + Shaddah)</button>
+      <button class="chip" onclick="toggleKeyboard()">Toggle Arabic Keyboard</button>
+      <button class="chip" onclick="setPreset('')">Clear</button>
+    </div>
+
+    <div id="virtualKeyboard" class="keyboard" style="display:none;"></div>
+
+    <div class="controls">
+      <div class="control-group">
+        <label>Abjad System</label>
+        <select id="abjadMode" onchange="recalculate()">
+          <option value="mashriqi" selected>Mashriqi (Al-Ṭūkhī / Eastern)</option>
+          <option value="maghribi">Maghribi (North &amp; West Africa)</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label>64-Row Direction</label>
+        <select id="directionMode" onchange="recalculate()">
+          <option value="tard" selected>Ṭard (Forward: Row 1 → 64)</option>
+          <option value="aks">ʿAks (Reverse: Row 64 → 1)</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label>Vowel Marks (ـَ ـِ ـُ ـً ـٍ ـٌ)</label>
+        <select id="vowelsMode" onchange="recalculate()">
+          <option value="ignore" selected>Ignore (Letters Only — Standard)</option>
+          <option value="include">Include (Al-Ṭūkhī Lessons 13–15)</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label>Shaddah (ـّ) &amp; Maddah (آ)</label>
+        <select id="shaddahMode" onchange="recalculate()">
+          <option value="ignore" selected>Ignore Shaddah / آ = 1 Alif</option>
+          <option value="double">Double Shaddah Letter (ّ) / آ = 2 Alifs</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label>Tāʾ Marbūṭah (ة)</label>
+        <select id="taMarbutaMode" onchange="recalculate()">
+          <option value="ha" selected>Count as هـ (5 / Rank 5)</option>
+          <option value="ta">Count as ت (400 / Rank 4)</option>
+          <option value="rank0">Al-Ṭūkhī Rank 0 (Base 0 / Abjad 5)</option>
+          <option value="half_ht">Half of (هـ + ت) ÷ 2 (Abjad 5)</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label>Standalone Hamzah (ء)</label>
+        <select id="hamzaMode" onchange="recalculate()">
+          <option value="alif" selected>Count as ا (1 / Rank 1)</option>
+          <option value="mim">Al-Ṭūkhī Option: م (Rank 4)</option>
+          <option value="jim">Al-Ṭūkhī Option: ج (Rank 3)</option>
+          <option value="ignore">Ignore Lone ء (0)</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label>Seated Hamzah (ؤ / ئ)</label>
+        <select id="seatedHamzaMode" onchange="recalculate()">
+          <option value="carrier" selected>By Carrier (ؤ→و=6, ئ→ي=10)</option>
+          <option value="sound">By Sound (ؤ/ئ → ا=1)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="openTab('tab-calc', this)">1. Calculation Breakdown</button>
+    <button class="tab-btn" onclick="openTab('tab-elements', this)">2. 4 Elements &amp; Istinṭāq</button>
+    <button class="tab-btn" onclick="openTab('tab-wafq', this)">3. 4×4 Wafq (Azlan)</button>
+    <button class="tab-btn" onclick="openTab('tab-explorer', this)">4. Full 64-Row Reference Tables</button>
+  </div>
+
+  <!-- TAB 1 -->
+  <div id="tab-calc" class="tab-panel active">
+    <div class="stats-grid" id="summaryCards"></div>
+
+    <div class="card">
+      <h3 style="margin-top:0;color:var(--gold);">Word-by-Word Totals</h3>
+      <div class="table-wrap">
+        <table id="wordTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Word</th>
+              <th>Counted Tokens</th>
+              <th>Standard Abjad</th>
+              <th>Al-Ṭūkhī 64-Row</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;color:var(--gold);">Token-by-Token Breakdown</h3>
+      <div class="table-wrap">
+        <table id="letterTable">
+          <thead>
+            <tr>
+              <th>Pos</th>
+              <th>Cycle</th>
+              <th>Row (طرد)</th>
+              <th>Token</th>
+              <th>Rule / Rank</th>
+              <th>Element / Type</th>
+              <th>Standard Abjad</th>
+              <th>64-Row Value</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2 -->
+  <div id="tab-elements" class="tab-panel">
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+        <h3 style="margin:0;color:var(--gold);">4 Elements Separation &amp; Istinṭāq</h3>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <label style="font-size:0.85rem;color:var(--muted);">Suffix:</label>
+          <select id="suffixMode" onchange="recalculate()" style="width:auto;">
+            <option value="ائيل" selected>ـائيل (-ʾīl)</option>
+            <option value="طيش">ـطيش (-ṭīsh)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table id="elementsTable">
+          <thead>
+            <tr>
+              <th>Element / Category</th>
+              <th>Extracted Tokens (in order)</th>
+              <th>Count</th>
+              <th>Standard Abjad</th>
+              <th>Istinṭāq (Abjad)</th>
+              <th>64-Row Sum</th>
+              <th>Istinṭāq (64-Row)</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div class="note" id="elementCycleNote"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3 -->
+  <div id="tab-wafq" class="tab-panel">
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;">
+        <div>
+          <h3 style="margin:0;color:var(--gold);">Azlan (أزلن) 4×4 Magic Squares</h3>
+          <div style="font-size:0.85rem;color:var(--muted);">Automatic Jabr: Rem 1 → House 13 | Rem 2 → House 9 | Rem 3 → House 5</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <label style="font-size:0.85rem;color:var(--muted);white-space:nowrap;">Custom Number:</label>
+          <input type="number" id="customWafqNum" value="786" oninput="renderWafqTab()" style="width:120px;" />
+        </div>
+      </div>
+      <div class="wafq-grid-wrap" id="wafqContainer"></div>
+    </div>
+  </div>
+
+  <!-- TAB 4 -->
+  <div id="tab-explorer" class="tab-panel">
+    <div class="card">
+      <div class="controls" style="margin-bottom:14px;">
+        <div class="control-group">
+          <label>Select Table (المرتبة / الجدول)</label>
+          <select id="rankSelect" onchange="renderExplorer()">
+            <option value="1">Rank 1 (Base 9): أ ي ق غ</option>
+            <option value="2">Rank 2 (Base 8): ب ك ر</option>
+            <option value="3">Rank 3 (Base 7): ج ل ش</option>
+            <option value="4">Rank 4 (Base 6): د م ت</option>
+            <option value="5">Rank 5 (Base 5): ه ن ث</option>
+            <option value="6">Rank 6 (Base 4): و س خ</option>
+            <option value="7">Rank 7 (Base 3): ز ع ذ</option>
+            <option value="8">Rank 8 (Base 2): ح ف ض</option>
+            <option value="9">Rank 9 (Base 1): ط ص ظ</option>
+            <option value="0">Rank 0 (Base 0): التاء المربوطة «ة» &amp; (هـ+ت)÷2</option>
+            <option value="vowels">Ḥarakāt &amp; Tanwīn (ـَ ـِ ـُ ـً ـٍ ـٌ)</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label>Select Square (التربيع)</label>
+          <select id="squareSelect" onchange="renderExplorer()">
+            <option value="0">All 64 Rows (1–64)</option>
+            <option value="1">Square 1: Fire — الناري (1–16)</option>
+            <option value="2">Square 2: Air — الهوائي (17–32)</option>
+            <option value="3">Square 3: Water — المائي (33–48)</option>
+            <option value="4">Square 4: Earth — الترابي (49–64)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table id="explorerTable">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const ABJAD_ORDER = {
+    mashriqi: [
+      ['ا',1], ['ب',2], ['ج',3], ['د',4], ['ه',5], ['و',6], ['ز',7], ['ح',8],
+      ['ط',9], ['ي',10], ['ك',20], ['ل',30], ['م',40], ['ن',50], ['س',60], ['ع',70],
+      ['ف',80], ['ص',90], ['ق',100], ['ر',200], ['ش',300], ['ت',400], ['ث',500], ['خ',600],
+      ['ذ',700], ['ض',800], ['ظ',900], ['غ',1000]
+    ],
+    maghribi: [
+      ['ا',1], ['ب',2], ['ج',3], ['د',4], ['ه',5], ['و',6], ['ز',7], ['ح',8],
+      ['ط',9], ['ي',10], ['ك',20], ['ل',30], ['م',40], ['ن',50], ['ص',60], ['ع',70],
+      ['ف',80], ['ض',90], ['ق',100], ['ر',200], ['س',300], ['ت',400], ['ث',500], ['خ',600],
+      ['ذ',700], ['ظ',800], ['غ',900], ['ش',1000]
+    ]
+  };
+
+  const ELEMENTS = ['Fire', 'Earth', 'Air', 'Water'];
+  const ELEMENTS_AR = { Fire: 'نار', Earth: 'تراب', Air: 'هواء', Water: 'ماء', Mark: 'حركة/تنوين' };
+  const ELEMENTS_CLASS = { Fire: 'el-fire', Earth: 'el-earth', Air: 'el-air', Water: 'el-water', Mark: 'el-mark' };
+
+  const RANKS = {
+    1: ['غ', 'ق', 'ي', 'ا'],
+    2: ['ر', 'ك', 'ب'],
+    3: ['ش', 'ل', 'ج'],
+    4: ['ت', 'م', 'د'],
+    5: ['ث', 'ن', 'ه'],
+    6: ['خ', 'س', 'و'],
+    7: ['ذ', 'ع', 'ز'],
+    8: ['ض', 'ف', 'ح'],
+    9: ['ظ', 'ص', 'ط']
+  };
+
+  const LETTER_RANK_MAP = {};
+  for (const [rStr, cols] of Object.entries(RANKS)) {
+    const rank = Number(rStr);
+    cols.forEach((ch, idx) => {
+      LETTER_RANK_MAP[ch] = { rank, mult: idx + 1 };
+    });
+  }
+
+  const AZLAN = [
+    [8, 11, 14, 1],
+    [13, 2, 7, 12],
+    [3, 16, 9, 6],
+    [10, 5, 4, 15]
+  ];
+
+  const VOWEL_MARKS = {
+    '\u064E': { name: 'Fatḥah (ـَ)', display: 'ـَ', formula: '½ ا (ق)' },
+    '\u0650': { name: 'Kasrah (ـِ)', display: 'ـِ', formula: '½ ي' },
+    '\u064F': { name: 'Ḍammah (ـُ)', display: 'ـُ', formula: '½ و' },
+    '\u064B': { name: 'Fatḥatān (ـً)', display: 'ـً', formula: '(ا + ن) ÷ 2' },
+    '\u064D': { name: 'Kasratān (ـٍ)', display: 'ـٍ', formula: '(ي + ن) ÷ 2' },
+    '\u064C': { name: 'Ḍammatān (ـٌ)', display: 'ـٌ', formula: '(و + ن) ÷ 2' }
+  };
+
+  const COMBINING_RE = /[\u064B-\u065F\u0670\u0640]/;
+
+  // Virtual Arabic keyboard including Hamzahs & Harakat
+  const kbKeys = [
+    'ا','أ','إ','آ','ب','ت','ث','ج','ح','خ','د','ذ','ر','ز','س','ش','ص','ض','ط','ظ','ع','غ','ف','ق','ك','ل','م','ن','ه','و','ي','ى','ة','ء','ؤ','ئ',
+    '\u064E','\u0650','\u064F','\u064B','\u064D','\u064C','\u0651','\u0652',' '
+  ];
+  const kbEl = document.getElementById('virtualKeyboard');
+  kbKeys.forEach(ch => {
+    const btn = document.createElement('button');
+    const isMark = COMBINING_RE.test(ch);
+    btn.className = 'key-btn' + (isMark ? ' key-mark' : '');
+    btn.textContent = ch === ' ' ? 'Space' : (isMark ? 'ـ' + ch : ch);
+    btn.onclick = () => {
+      const inp = document.getElementById('arabicInput');
+      inp.value += ch;
+      recalculate();
+    };
+    kbEl.appendChild(btn);
+  });
+
+  function toggleKeyboard() {
+    kbEl.style.display = kbEl.style.display === 'none' ? 'flex' : 'none';
+  }
+
+  function setPreset(text) {
+    document.getElementById('arabicInput').value = text;
+    recalculate();
+  }
+
+  function openTab(id, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function getAbjadInfo(mode) {
+    const map = {};
+    ABJAD_ORDER[mode].forEach(([ch, val], idx) => {
+      map[ch] = { value: val, element: ELEMENTS[idx % 4] };
+    });
+    return map;
+  }
+
+  // Exact Al-Tukhi 64-row base value (col x1) for Rank 0..9
+  function getRankBaseValue(rank, row) {
+    const a = 10 - rank; // Rank 1->9 ... Rank 9->1, Rank 0->10? Wait: Rank 0 uses a = 0!
+    const base = rank === 0 ? 0 : a;
+    const sq = Math.floor((row - 1) / 16);
+    const posInSq = ((row - 1) % 16) + 1;
+    const blk = Math.floor((posInSq - 1) / 4);
+    const posInBlk = (posInSq - 1) % 4;
+
+    if (sq === 0 && blk === 0) {
+      return base + 9 * posInBlk;
+    }
+
+    const anchors = [
+      4 * base + 54,
+      32 * base + 450,
+      48 * base + 630,
+      64 * base + 810
+    ];
+
+    const center = anchors[sq] * (blk + 1);
+    return center + 9 * (posInBlk - blk);
+  }
+
+  function getVowelValue(mark, row, cycle) {
+    const aVal = getRankBaseValue(1, row) * 4 * cycle; // Alif
+    const yVal = getRankBaseValue(1, row) * 3 * cycle; // Ya
+    const wVal = getRankBaseValue(6, row) * 3 * cycle; // Waw
+    const nVal = getRankBaseValue(5, row) * 2 * cycle; // Nun
+
+    if (mark === '\u064E') return aVal / 2;
+    if (mark === '\u0650') return yVal / 2;
+    if (mark === '\u064F') return wVal / 2;
+    if (mark === '\u064B') return (aVal + nVal) / 2;
+    if (mark === '\u064D') return (yVal + nVal) / 2;
+    if (mark === '\u064C') return (wVal + nVal) / 2;
+    return 0;
+  }
+
+  function resolveBaseChar(ch, opts, abjadMap) {
+    if ('أإآٱ'.includes(ch)) {
+      const info = abjadMap['ا'];
+      return { mapped: 'ا', display: ch, rule: 'Rank 1 (×4)', element: info.element, abjad: info.value, type: 'letter' };
+    }
+    if (ch === 'ى') {
+      const info = abjadMap['ي'];
+      return { mapped: 'ي', display: ch, rule: 'Rank 1 (×3)', element: info.element, abjad: info.value, type: 'letter' };
+    }
+    if (ch === 'ؤ') {
+      const target = opts.seatedHamza === 'carrier' ? 'و' : 'ا';
+      const info = abjadMap[target];
+      const lr = LETTER_RANK_MAP[target];
+      return { mapped: target, display: 'ؤ', rule: `Rank ${lr.rank} (×${lr.mult})`, element: info.element, abjad: info.value, type: 'letter' };
+    }
+    if (ch === 'ئ') {
+      const target = opts.seatedHamza === 'carrier' ? 'ي' : 'ا';
+      const info = abjadMap[target];
+      const lr = LETTER_RANK_MAP[target];
+      return { mapped: target, display: 'ئ', rule: `Rank ${lr.rank} (×${lr.mult})`, element: info.element, abjad: info.value, type: 'letter' };
+    }
+    if (ch === 'ء') {
+      if (opts.hamza === 'ignore') return null;
+      const target = opts.hamza === 'mim' ? 'م' : (opts.hamza === 'jim' ? 'ج' : 'ا');
+      const info = abjadMap[target];
+      const lr = LETTER_RANK_MAP[target];
+      const abjadVal = opts.hamza === 'alif' ? 1 : info.value;
+      return {
+        mapped: target,
+        display: 'ء',
+        rule: `ء → ${target} (Rank ${lr.rank} ×${lr.mult})`,
+        element: info.element,
+        abjad: abjadVal,
+        type: 'letter'
+      };
+    }
+    if (ch === 'ة') {
+      if (opts.taMarbuta === 'ta') {
+        const info = abjadMap['ت'];
+        return { mapped: 'ت', display: 'ة', rule: 'ة → ت (Rank 4 ×1)', element: info.element, abjad: info.value, type: 'letter' };
+      }
+      if (opts.taMarbuta === 'rank0') {
+        const info = abjadMap['ه'];
+        return { mapped: 'ة_r0', display: 'ة', rule: 'Rank 0 (Base 0)', element: info.element, abjad: info.value, type: 'ta_rank0' };
+      }
+      if (opts.taMarbuta === 'half_ht') {
+        const info = abjadMap['ه'];
+        return { mapped: 'ة_ht', display: 'ة', rule: '(هـ + ت) ÷ 2', element: info.element, abjad: info.value, type: 'ta_half_ht' };
+      }
+      const info = abjadMap['ه'];
+      return { mapped: 'ه', display: 'ة', rule: 'ة → هـ (Rank 5 ×3)', element: info.element, abjad: info.value, type: 'letter' };
+    }
+    if (LETTER_RANK_MAP[ch]) {
+      const info = abjadMap[ch];
+      const lr = LETTER_RANK_MAP[ch];
+      return { mapped: ch, display: ch, rule: `Rank ${lr.rank} (×${lr.mult})`, element: info.element, abjad: info.value, type: 'letter' };
+    }
+    return null;
+  }
+
+  function tokenizeWord(word, opts, abjadMap) {
+    const tokens = [];
+    const chars = Array.from(word);
+    let i = 0;
+
+    while (i < chars.length) {
+      const ch = chars[i];
+      if (COMBINING_RE.test(ch)) {
+        i++;
+        continue;
+      }
+      const marks = [];
+      let j = i + 1;
+      while (j < chars.length && COMBINING_RE.test(chars[j])) {
+        marks.push(chars[j]);
+        j++;
+      }
+
+      const resolved = resolveBaseChar(ch, opts, abjadMap);
+      if (resolved) {
+        tokens.push(resolved);
+
+        // Shaddah doubling
+        if (opts.shaddah === 'double' && marks.includes('\u0651')) {
+          tokens.push({
+            ...resolved,
+            display: resolved.display + ' (ّ)',
+            rule: resolved.rule + ' [Shaddah]'
+          });
+        }
+
+        // Maddah doubling on آ
+        if (opts.shaddah === 'double' && ch === 'آ') {
+          tokens.push({
+            ...resolved,
+            display: 'ا (آ)',
+            rule: resolved.rule + ' [Maddah]'
+          });
+        }
+
+        // Vowel / Tanwin marks
+        if (opts.vowels === 'include') {
+          for (const m of marks) {
+            if (VOWEL_MARKS[m]) {
+              tokens.push({
+                mapped: m,
+                display: VOWEL_MARKS[m].display,
+                rule: `${VOWEL_MARKS[m].name}: ${VOWEL_MARKS[m].formula}`,
+                element: 'Mark',
+                abjad: 0,
+                type: 'mark'
+              });
+            }
+          }
+        }
+      }
+      i = j;
+    }
+    return tokens;
+  }
+
+  function formatNum(n) {
+    return Number.isInteger(n) ? n.toLocaleString() : n.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  }
+
+  function buildIstintaq(num, mode, suffix) {
+    if (!num || num <= 0) return '—';
+    const hasHalf = !Number.isInteger(num);
+    const intPart = Math.floor(num);
+    if (intPart === 0) return hasHalf ? 'نصف' : '—';
+
+    const map = {};
+    ABJAD_ORDER[mode].forEach(([ch, val]) => { map[val] = ch; });
+
+    function threeDigits(n, descending = false) {
+      const u = n % 10;
+      const t = (Math.floor(n / 10) % 10) * 10;
+      const h = Math.floor(n / 100) * 100;
+      const parts = [];
+      if (u && map[u]) parts.push(map[u]);
+      if (t && map[t]) parts.push(map[t]);
+      if (h && map[h]) parts.push(map[h]);
+      return descending ? parts.reverse().join('') : parts.join('');
+    }
+
+    const thousands = Math.floor(intPart / 1000);
+    const rem = intPart % 1000;
+    let letters = threeDigits(rem, false);
+    if (thousands > 0) {
+      const thPrefix = thousands === 1 ? '' : threeDigits(thousands, true);
+      letters += thPrefix + map[1000];
+    }
+    return letters + suffix + (hasHalf ? ' (+½)' : '');
+  }
+
+  let latestState = null;
+
+  function recalculate() {
+    const raw = document.getElementById('arabicInput').value;
+    const opts = {
+      abjadMode: document.getElementById('abjadMode').value,
+      dirMode: document.getElementById('directionMode').value,
+      vowels: document.getElementById('vowelsMode').value,
+      shaddah: document.getElementById('shaddahMode').value,
+      taMarbuta: document.getElementById('taMarbutaMode').value,
+      hamza: document.getElementById('hamzaMode').value,
+      seatedHamza: document.getElementById('seatedHamzaMode').value,
+      suffix: document.getElementById('suffixMode').value
+    };
+
+    const abjadMap = getAbjadInfo(opts.abjadMode);
+    const wordsRaw = raw.trim().split(/\s+/).filter(Boolean);
+
+    const tokenRows = [];
+    const wordRows = [];
+    const elementData = {
+      Fire: { tokens: [], abjad: 0, tukhi: 0 },
+      Earth: { tokens: [], abjad: 0, tukhi: 0 },
+      Air: { tokens: [], abjad: 0, tukhi: 0 },
+      Water: { tokens: [], abjad: 0, tukhi: 0 },
+      Mark: { tokens: [], abjad: 0, tukhi: 0 }
+    };
+
+    let globalPos = 0;
+    let totalAbjad = 0;
+    let totalTukhi = 0;
+
+    wordsRaw.forEach((word) => {
+      const tokens = tokenizeWord(word, opts, abjadMap);
+      if (!tokens.length) return;
+
+      let wAbjad = 0;
+      let wTukhi = 0;
+
+      tokens.forEach((tk) => {
+        globalPos++;
+        const cycle = Math.floor((globalPos - 1) / 64) + 1;
+        const posInCycle = ((globalPos - 1) % 64) + 1;
+        const rowUsed = opts.dirMode === 'tard' ? posInCycle : (65 - posInCycle);
+
+        let tukhiVal = 0;
+        if (tk.type === 'mark') {
+          tukhiVal = getVowelValue(tk.mapped, rowUsed, cycle);
+        } else if (tk.type === 'ta_rank0') {
+          tukhiVal = getRankBaseValue(0, rowUsed) * cycle;
+        } else if (tk.type === 'ta_half_ht') {
+          const haVal = getRankBaseValue(5, rowUsed) * 3 * cycle;
+          const taVal = getRankBaseValue(4, rowUsed) * 1 * cycle;
+          tukhiVal = (haVal + taVal) / 2;
+        } else {
+          const lr = LETTER_RANK_MAP[tk.mapped];
+          tukhiVal = getRankBaseValue(lr.rank, rowUsed) * lr.mult * cycle;
+        }
+
+        wAbjad += tk.abjad;
+        wTukhi += tukhiVal;
+        totalAbjad += tk.abjad;
+        totalTukhi += tukhiVal;
+
+        elementData[tk.element].tokens.push(tk.display);
+        elementData[tk.element].abjad += tk.abjad;
+        elementData[tk.element].tukhi += tukhiVal;
+
+        tokenRows.push({
+          pos: globalPos,
+          cycle,
+          rowUsed,
+          display: tk.display,
+          rule: tk.rule,
+          element: tk.element,
+          abjadVal: tk.abjad,
+          tukhiVal
+        });
+      });
+
+      wordRows.push({
+        idx: wordRows.length + 1,
+        word,
+        count: tokens.length,
+        abjad: wAbjad,
+        tukhi: wTukhi
+      });
+    });
+
+    latestState = {
+      globalPos,
+      totalAbjad,
+      totalTukhi,
+      wordRows,
+      tokenRows,
+      elementData,
+      opts
+    };
+
+    renderCalcTab();
+    renderElementsTab();
+    renderWafqTab();
+  }
+
+  function renderCalcTab() {
+    const s = latestState;
+    const maxCycle = s.globalPos === 0 ? 1 : Math.floor((s.globalPos - 1) / 64) + 1;
+
+    document.getElementById('summaryCards').innerHTML = `
+      <div class="stat-box">
+        <div class="label">Counted Tokens</div>
+        <div class="val">${s.globalPos}</div>
+        <div class="sub">Cycle ×${maxCycle} (${s.opts.vowels === 'include' ? 'Letters + Ḥarakāt' : 'Letters Only'})</div>
+      </div>
+      <div class="stat-box">
+        <div class="label">Standard Abjad (${s.opts.abjadMode === 'mashriqi' ? 'Mashriqi' : 'Maghribi'})</div>
+        <div class="val">${formatNum(s.totalAbjad)}</div>
+        <div class="sub">Istinṭāq: <span class="ar" style="font-size:1rem;">${buildIstintaq(s.totalAbjad, s.opts.abjadMode, s.opts.suffix)}</span></div>
+      </div>
+      <div class="stat-box">
+        <div class="label">Al-Ṭūkhī 64-Row Total</div>
+        <div class="val">${formatNum(s.totalTukhi)}</div>
+        <div class="sub">Istinṭāq: <span class="ar" style="font-size:1rem;">${buildIstintaq(s.totalTukhi, s.opts.abjadMode, s.opts.suffix)}</span></div>
+      </div>
+    `;
+
+    const wBody = document.querySelector('#wordTable tbody');
+    wBody.innerHTML = s.wordRows.length
+      ? s.wordRows.map(w => `
+          <tr>
+            <td>${w.idx}</td>
+            <td class="ar">${w.word}</td>
+            <td>${w.count}</td>
+            <td>${formatNum(w.abjad)}</td>
+            <td><strong>${formatNum(w.tukhi)}</strong></td>
+          </tr>
+        `).join('')
+      : '<tr><td colspan="5" style="color:var(--muted);">Enter Arabic text above to calculate.</td></tr>';
+
+    const lBody = document.querySelector('#letterTable tbody');
+    lBody.innerHTML = s.tokenRows.length
+      ? s.tokenRows.map(r => `
+          <tr>
+            <td>${r.pos}</td>
+            <td>×${r.cycle}</td>
+            <td>${r.rowUsed}</td>
+            <td class="ar">${r.display}</td>
+            <td>${r.rule}</td>
+            <td><span class="badge ${ELEMENTS_CLASS[r.element]}">${ELEMENTS_AR[r.element]}</span></td>
+            <td>${formatNum(r.abjadVal)}</td>
+            <td><strong>${formatNum(r.tukhiVal)}</strong></td>
+          </tr>
+        `).join('')
+      : '<tr><td colspan="8" style="color:var(--muted);">No Arabic letters detected.</td></tr>';
+  }
+
+  function renderElementsTab() {
+    const s = latestState;
+    const eBody = document.querySelector('#elementsTable tbody');
+    const cats = s.elementData.Mark.tokens.length > 0 ? [...ELEMENTS, 'Mark'] : ELEMENTS;
+
+    const rowsHtml = cats.map(el => {
+      const d = s.elementData[el];
+      const istAbjad = buildIstintaq(d.abjad, s.opts.abjadMode, s.opts.suffix);
+      const istTukhi = buildIstintaq(d.tukhi, s.opts.abjadMode, s.opts.suffix);
+      return `
+        <tr>
+          <td><span class="badge ${ELEMENTS_CLASS[el]}">${ELEMENTS_AR[el]} (${el})</span></td>
+          <td class="ar">${d.tokens.length ? d.tokens.join(' ') : '—'}</td>
+          <td>${d.tokens.length}</td>
+          <td><strong>${formatNum(d.abjad)}</strong></td>
+          <td class="ar">${istAbjad}</td>
+          <td><strong>${formatNum(d.tukhi)}</strong></td>
+          <td class="ar">${istTukhi}</td>
+        </tr>
+      `;
+    }).join('');
+
+    eBody.innerHTML = rowsHtml + `
+      <tr style="background:var(--panel-2);font-weight:700;">
+        <td>Total</td>
+        <td>—</td>
+        <td>${s.globalPos}</td>
+        <td>${formatNum(s.totalAbjad)}</td>
+        <td class="ar">${buildIstintaq(s.totalAbjad, s.opts.abjadMode, s.opts.suffix)}</td>
+        <td>${formatNum(s.totalTukhi)}</td>
+        <td class="ar">${buildIstintaq(s.totalTukhi, s.opts.abjadMode, s.opts.suffix)}</td>
+      </tr>
+    `;
+
+    const groups = { Fire: [], Earth: [], Air: [], Water: [] };
+    ABJAD_ORDER[s.opts.abjadMode].forEach(([ch], idx) => groups[ELEMENTS[idx % 4]].push(ch));
+    document.getElementById('elementCycleNote').innerHTML =
+      `<strong>${s.opts.abjadMode === 'mashriqi' ? 'Mashriqi' : 'Maghribi'} 4-Element Cycle:</strong> ` +
+      `Fire (<span class="ar">${groups.Fire.join(' ')}</span>) • ` +
+      `Earth (<span class="ar">${groups.Earth.join(' ')}</span>) • ` +
+      `Air (<span class="ar">${groups.Air.join(' ')}</span>) • ` +
+      `Water (<span class="ar">${groups.Water.join(' ')}</span>)`;
+  }
+
+  function buildAzlanWafq(rawTarget) {
+    const target = Math.round(rawTarget);
+    const diff = target - 30;
+    const rem = ((diff % 4) + 4) % 4;
+    const miftah = (diff - rem) / 4;
+    const jabrHouse = rem === 0 ? null : 17 - 4 * rem;
+
+    const grid = AZLAN.map(row => row.map(house => {
+      const hasJabr = jabrHouse !== null && house >= jabrHouse;
+      return {
+        house,
+        val: miftah + (house - 1) + (hasJabr ? 1 : 0),
+        hasJabr
+      };
+    }));
+
+    return { rawTarget, target, miftah, rem, jabrHouse, grid };
+  }
+
+  function renderWafqCard(title, rawTarget) {
+    const w = buildAzlanWafq(rawTarget);
+    const mighlaq = w.miftah + 15 + (w.jabrHouse !== null ? 1 : 0);
+    const jabrText = w.rem === 0 ? 'None (Exact)' : `Rem ${w.rem} → +1 from House ${w.jabrHouse}`;
+    const roundedNote = !Number.isInteger(rawTarget)
+      ? `<br><span style="color:#fde68a;">Rounded from ${formatNum(rawTarget)} → ${w.target} for integer Wafq.</span>`
+      : '';
+
+    return `
+      <div class="wafq-card">
+        <h3>${title} (${w.target.toLocaleString()})</h3>
+        <div class="wafq-meta">
+          Miftāḥ: <strong>${w.miftah.toLocaleString()}</strong> |
+          Mighlāq: <strong>${mighlaq.toLocaleString()}</strong> |
+          Jabr: <strong>${jabrText}</strong>
+          ${roundedNote}
+          ${w.target < 34 ? '<br><span style="color:#fca5a5;">Note: Target &lt; 34 produces cells ≤ 0.</span>' : ''}
+        </div>
+        <table class="wafq-table">
+          ${w.grid.map(row => `
+            <tr>
+              ${row.map(c => `<td class="${c.hasJabr ? 'jabr-cell' : ''}" title="House ${c.house}">${c.val.toLocaleString()}</td>`).join('')}
+            </tr>
+          `).join('')}
+        </table>
+      </div>
+    `;
+  }
+
+  function renderElementalLatinWafq(title, fire, earth, air, water, total) {
+    const rows = [
+      [fire, earth, air, water],
+      [air, water, fire, earth],
+      [water, air, earth, fire],
+      [earth, fire, water, air]
+    ];
+    return `
+      <div class="wafq-card">
+        <h3>${title} (Sum = ${formatNum(total)})</h3>
+        <div class="wafq-meta">
+          Fire: <strong>${formatNum(fire)}</strong> | Earth: <strong>${formatNum(earth)}</strong> |
+          Air: <strong>${formatNum(air)}</strong> | Water: <strong>${formatNum(water)}</strong>
+        </div>
+        <table class="wafq-table">
+          ${rows.map(r => `<tr>${r.map(v => `<td>${formatNum(v)}</td>`).join('')}</tr>`).join('')}
+        </table>
+      </div>
+    `;
+  }
+
+  function renderWafqTab() {
+    if (!latestState) return;
+    const s = latestState;
+    const customNum = parseFloat(document.getElementById('customWafqNum').value);
+    const d = s.elementData;
+
+    let html = '';
+    if (s.totalAbjad > 0) {
+      html += renderWafqCard('Standard Abjad Total', s.totalAbjad);
+      html += renderWafqCard('Al-Ṭūkhī 64-Row Total', s.totalTukhi);
+      html += renderElementalLatinWafq(
+        '4-Element Wafq (Abjad Totals)',
+        d.Fire.abjad, d.Earth.abjad, d.Air.abjad, d.Water.abjad,
+        d.Fire.abjad + d.Earth.abjad + d.Air.abjad + d.Water.abjad
+      );
+      html += renderWafqCard('Fire Element (Abjad)', d.Fire.abjad);
+      html += renderWafqCard('Earth Element (Abjad)', d.Earth.abjad);
+      html += renderWafqCard('Air Element (Abjad)', d.Air.abjad);
+      html += renderWafqCard('Water Element (Abjad)', d.Water.abjad);
+    }
+    if (!isNaN(customNum)) {
+      html += renderWafqCard('Custom Number Wafq', customNum);
+    }
+    document.getElementById('wafqContainer').innerHTML = html;
+  }
+
+  function renderExplorer() {
+    const val = document.getElementById('rankSelect').value;
+    const sqFilter = Number(document.getElementById('squareSelect').value);
+    const thead = document.querySelector('#explorerTable thead');
+    const tbody = document.querySelector('#explorerTable tbody');
+
+    const startRow = sqFilter === 0 ? 1 : (sqFilter - 1) * 16 + 1;
+    const endRow = sqFilter === 0 ? 64 : sqFilter * 16;
+    const sqNames = ['Sq 1 (Fire)', 'Sq 2 (Air)', 'Sq 3 (Water)', 'Sq 4 (Earth)'];
+    const rowEls = ['Fire', 'Air', 'Water', 'Earth'];
+
+    if (val === 'vowels') {
+      thead.innerHTML = `
+        <tr>
+          <th>Square</th>
+          <th>طرد</th>
+          <th>عكس</th>
+          <th>Element</th>
+          <th>Fatḥah (ـَ)<br><span style="font-weight:400;">½ ا</span></th>
+          <th>Kasrah (ـِ)<br><span style="font-weight:400;">½ ي</span></th>
+          <th>Ḍammah (ـُ)<br><span style="font-weight:400;">½ و</span></th>
+          <th>Fatḥatān (ـً)<br><span style="font-weight:400;">(ا+ن)÷2</span></th>
+          <th>Kasratān (ـٍ)<br><span style="font-weight:400;">(ي+ن)÷2</span></th>
+          <th>Ḍammatān (ـٌ)<br><span style="font-weight:400;">(و+ن)÷2</span></th>
+        </tr>
+      `;
+      let html = '';
+      for (let r = startRow; r <= endRow; r++) {
+        const sq = Math.floor((r - 1) / 16);
+        const el = rowEls[(r - 1) % 4];
+        html += `
+          <tr>
+            <td>${sqNames[sq]}</td>
+            <td><strong>${r}</strong></td>
+            <td>${65 - r}</td>
+            <td><span class="badge ${ELEMENTS_CLASS[el]}">${ELEMENTS_AR[el]}</span></td>
+            <td>${formatNum(getVowelValue('\u064E', r, 1))}</td>
+            <td>${formatNum(getVowelValue('\u0650', r, 1))}</td>
+            <td>${formatNum(getVowelValue('\u064F', r, 1))}</td>
+            <td>${formatNum(getVowelValue('\u064B', r, 1))}</td>
+            <td>${formatNum(getVowelValue('\u064D', r, 1))}</td>
+            <td>${formatNum(getVowelValue('\u064C', r, 1))}</td>
+          </tr>
+        `;
+      }
+      tbody.innerHTML = html;
+      return;
+    }
+
+    const rank = Number(val);
+    if (rank === 0) {
+      thead.innerHTML = `
+        <tr>
+          <th>Square</th>
+          <th>طرد</th>
+          <th>عكس</th>
+          <th>Element</th>
+          <th class="ar">ة (Rank 0, Base 0)</th>
+          <th>(هـ + ت) ÷ 2</th>
+        </tr>
+      `;
+      let html = '';
+      for (let r = startRow; r <= endRow; r++) {
+        const sq = Math.floor((r - 1) / 16);
+        const el = rowEls[(r - 1) % 4];
+        const r0 = getRankBaseValue(0, r);
+        const halfHT = (getRankBaseValue(5, r) * 3 + getRankBaseValue(4, r)) / 2;
+        html += `
+          <tr>
+            <td>${sqNames[sq]}</td>
+            <td><strong>${r}</strong></td>
+            <td>${65 - r}</td>
+            <td><span class="badge ${ELEMENTS_CLASS[el]}">${ELEMENTS_AR[el]}</span></td>
+            <td><strong>${formatNum(r0)}</strong></td>
+            <td>${formatNum(halfHT)}</td>
+          </tr>
+        `;
+      }
+      tbody.innerHTML = html;
+      return;
+    }
+
+    const cols = RANKS[rank];
+    thead.innerHTML = `
+      <tr>
+        <th>Square</th>
+        <th>طرد (Fwd)</th>
+        <th>عكس (Rev)</th>
+        <th>Element</th>
+        ${cols.map((c, i) => `<th class="ar">${c} <span style="font-size:0.75rem;font-family:sans-serif;">(×${i + 1})</span></th>`).join('')}
+      </tr>
+    `;
+
+    let bodyHtml = '';
+    for (let r = startRow; r <= endRow; r++) {
+      const sq = Math.floor((r - 1) / 16);
+      const el = rowEls[(r - 1) % 4];
+      const base = getRankBaseValue(rank, r);
+      bodyHtml += `
+        <tr>
+          <td>${sqNames[sq]}</td>
+          <td><strong>${r}</strong></td>
+          <td>${65 - r}</td>
+          <td><span class="badge ${ELEMENTS_CLASS[el]}">${ELEMENTS_AR[el]}</span></td>
+          ${cols.map((_, i) => `<td>${(base * (i + 1)).toLocaleString()}</td>`).join('')}
+        </tr>
+      `;
+    }
+    tbody.innerHTML = bodyHtml;
+  }
+
+  document.getElementById('arabicInput').addEventListener('input', recalculate);
+  recalculate();
+  renderExplorer();
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>
